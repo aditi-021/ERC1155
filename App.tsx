@@ -21,6 +21,8 @@ function App() {
     const [isLoadingTokens, setIsLoadingTokens] = useState<boolean>(false);
     const [mintingStatus, setMintingStatus] = useState<MintingStatus>('idle');
     const [lastMintResult, setLastMintResult] = useState<MintResult | null>(null);
+    const [showMintForm, setShowMintForm] = useState<boolean>(false);
+
 
     const handleConnectWallet = async () => {
         try {
@@ -59,7 +61,7 @@ function App() {
     }, [fetchTokens]);
 
 
-    const handleMint = async (file: File, barrels: number) => {
+    const handleMint = async (file: File, barrels: string) => {
         if (!signer || !account) {
             setError("Please connect your wallet first.");
             return;
@@ -119,6 +121,8 @@ function App() {
 
     const closeSuccessMessage = () => {
         setLastMintResult(null);
+        setMintingStatus('idle');
+
     }
     
     if (!account) {
@@ -131,12 +135,12 @@ function App() {
         <>
             {isMintingInProgress && <MintingProgressModal />}
             <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
-                <Header address={account} onDisconnect={handleDisconnect} />
+                <Header address={account} onDisconnect={handleDisconnect} onMintClick={() => setShowMintForm((prev) => !prev)} />
                  <div className="px-4 sm:px-10 md:px-20 lg:px-40 flex flex-1 justify-center py-5">
                     <div className="layout-content-container flex flex-col items-center w-full max-w-[960px] flex-1">
                         {lastMintResult && <MintSuccessDisplay result={lastMintResult} onClose={closeSuccessMessage} />}
                         
-                        {mintingStatus !== 'success' && mintingStatus !== 'minting' && (
+                        {showMintForm && mintingStatus !== 'success' && mintingStatus !== 'minting' && (
                             <MintTokenForm onMint={handleMint} isMinting={isMintingInProgress} />
                         )}
                         

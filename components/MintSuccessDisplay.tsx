@@ -9,7 +9,7 @@ interface MintSuccessDisplayProps {
 
 const MintSuccessDisplay: React.FC<MintSuccessDisplayProps> = ({ result, onClose }) => {
     return (
-        <div className="p-4 bg-white/5 rounded-xl border border-white/10 mb-10 @container">
+        <div className="p-6 bg-white/5 rounded-2xl border border-white/10 mb-10 backdrop-blur-sm">
             <div className="flex flex-col items-stretch justify-start rounded-xl @xl:flex-row @xl:items-start">
                 <div className="w-full @xl:w-1/3 flex-shrink-0">
                     <div className="w-full bg-center bg-no-repeat aspect-[4/3] bg-cover rounded-xl" style={{ backgroundImage: `url("${result.imageUrl}")` }}></div>
@@ -36,8 +36,8 @@ const MintSuccessDisplay: React.FC<MintSuccessDisplayProps> = ({ result, onClose
                     </div>
                     <div className="flex items-center gap-3 justify-between border-t border-t-white/10 pt-4">
                         <p className="text-gray-400 text-sm font-normal leading-normal">Your new token is available in your wallet.</p>
-                        <a className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 bg-primary/20 hover:bg-primary/40 text-white text-sm font-medium leading-normal transition-colors" href={`https://sepolia.etherscan.io/tx/${result.transactionHash}`} target="_blank" rel="noopener noreferrer">
-                            <span className="truncate">View on Etherscan</span>
+                        <a className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 bg-primary/20 hover:bg-primary/40 text-white text-sm font-medium leading-normal transition-colors" href={`https://explorer-watr-testnet.cogitus.io/tx/${result.transactionHash}`} target="_blank" rel="noopener noreferrer">
+                            <span className="truncate">View on Explorer</span>
                             <span className="material-symbols-outlined text-base ml-2">open_in_new</span>
                         </a>
                     </div>

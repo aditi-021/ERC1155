@@ -15,7 +15,7 @@ const TokenGrid: React.FC<TokenGridProps> = ({ tokens, isLoading }) => {
             {isLoading ? (
                  <div className="flex justify-center items-center p-10"><p>Loading your tokens...</p></div>
             ) : tokens.length > 0 ? (
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-4 p-4">
+                <div className=" grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-4">
                     {tokens.map(token => (
                         <TokenCard key={token.id} token={token} />
                     ))}

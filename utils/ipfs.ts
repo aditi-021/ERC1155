@@ -1,33 +1,54 @@
-
 import { PINATA_JWT } from '../constants';
 
-const PINATA_API_URL = 'https://api.pinata.cloud/pinning/pinFileToIPFS';
-
-// Uploads a file (e.g., an image) to IPFS via Pinata
 export const uploadFileToIPFS = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
+    console.log('Uploading file to IPFS:', file.name);
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
 
-    const response = await fetch(PINATA_API_URL, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${PINATA_JWT}`,
-        },
-        body: formData,
-    });
+        const res = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${PINATA_JWT}`
+            },
+            body: formData
+        });
 
-    if (!response.ok) {
-        throw new Error('Failed to upload file to IPFS');
+        if (!res.ok) {
+            const error = await res.json();
+            console.error('IPFS Upload Error:', error);
+            throw new Error(`Failed to upload to IPFS: ${error.message || 'Unknown error'}`);
+        }
+
+        const data = await res.json();
+        return data.IpfsHash;
+    } catch (error) {
+        console.error('Error uploading to IPFS:', error);
+        throw error;
     }
-
-    const result = await response.json();
-    return result.IpfsHash;
 };
 
-// Uploads a JSON object to IPFS via Pinata
-export const uploadJsonToIPFS = async (json: object): Promise<string> => {
-    const blob = new Blob([JSON.stringify(json)], { type: 'application/json' });
-    const file = new File([blob], 'metadata.json');
-    
-    return uploadFileToIPFS(file);
+export const uploadJsonToIPFS = async (json: any): Promise<string> => {
+    try {
+        const res = await fetch('https://api.pinata.cloud/pinning/pinJSONToIPFS', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${PINATA_JWT}`
+            },
+            body: JSON.stringify(json)
+        });
+
+        if (!res.ok) {
+            const error = await res.json();
+            console.error('IPFS JSON Upload Error:', error);
+            throw new Error(`Failed to upload JSON to IPFS: ${error.message || 'Unknown error'}`);
+        }
+
+        const data = await res.json();
+        return data.IpfsHash;
+    } catch (error) {
+        console.error('Error uploading JSON to IPFS:', error);
+        throw error;
+    }
 };

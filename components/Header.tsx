@@ -4,9 +4,10 @@ import React from 'react';
 interface HeaderProps {
     address: string;
     onDisconnect: () => void;
+    onMintClick: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ address, onDisconnect }) => {
+const Header: React.FC<HeaderProps> = ({ address, onDisconnect, onMintClick }) => {
     const shortAddress = `${address.substring(0, 5)}...${address.substring(address.length - 4)}`;
 
     return (
@@ -22,10 +23,13 @@ const Header: React.FC<HeaderProps> = ({ address, onDisconnect }) => {
                         </div>
                         <h2 className="text-white text-lg font-bold leading-tight tracking-[-0.015em]">OilToken dApp</h2>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-6">
                         <div className="flex items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em]">
                             <span className="truncate">{shortAddress}</span>
                         </div>
+                        <button onClick={onMintClick} className="flex items-center justify-center rounded-xl h-10 w-10 bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white transition-colors" title="Mint Token">
+                            <span className="bg-primary hover:bg-primary/80 text-white font-semibold px-4 py-2 rounded-lg transition">Mint</span>
+                        </button>
                         <button onClick={onDisconnect} className="flex items-center justify-center rounded-xl h-10 w-10 bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white transition-colors" title="Disconnect Wallet">
                             <span className="material-symbols-outlined text-xl">logout</span>
                         </button>

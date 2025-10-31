@@ -2,7 +2,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 
 interface MintTokenFormProps {
-  onMint: (file: File, barrels: number) => Promise<void>;
+  onMint: (file: File, barrels: string) => Promise<void>;
   isMinting: boolean;
 }
 
@@ -29,19 +29,30 @@ const MintTokenForm: React.FC<MintTokenFormProps> = ({ onMint, isMinting }) => {
   };
 
   const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      setFile(e.dataTransfer.files[0]);
-      e.dataTransfer.clearData();
+  e.preventDefault();
+  e.stopPropagation();
+  setIsDragging(false);
+  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    const droppedFile = e.dataTransfer.files[0];
+    if (!droppedFile.type.startsWith('image/')) {
+      alert('Please upload an image file');
+      return;
     }
+    setFile(droppedFile);
+    e.dataTransfer.clearData();
+  }
   }, []);
 
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0]);
-    }
+    const selected = e.target.files?.[0];
+     if (selected) {
+            if (!selected.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+            setFile(selected);
+        }
   };
 
   const handleBrowseClick = () => {
@@ -50,12 +61,21 @@ const MintTokenForm: React.FC<MintTokenFormProps> = ({ onMint, isMinting }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !barrels || parseInt(barrels) <= 0) {
-      setError("Please provide a valid receipt image and number of barrels.");
-      return;
-    }
-    setError(null);
-    await onMint(file, parseInt(barrels));
+        if (!file) {
+            alert('Please select an image file');
+            return;
+        }
+        try {
+            await onMint(file, barrels);
+            // Reset form after successful mint
+            setBarrels('');
+            setFile(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        } catch (error) {
+            console.error('Error during minting:', error);
+        }
   };
   
   const isButtonDisabled = isMinting || !file || !barrels || parseInt(barrels) <= 0;
@@ -79,8 +99,17 @@ const MintTokenForm: React.FC<MintTokenFormProps> = ({ onMint, isMinting }) => {
               <div className="flex flex-col items-center gap-2">
                 <span className="material-symbols-outlined text-4xl text-white/50">upload_file</span>
                 {file ? (
-                    <p className="text-white text-lg font-bold leading-tight tracking-[-0.015em] text-center">{file.name}</p>
-                ) : (
+  <div className="flex flex-col items-center gap-2">
+    <img
+      src={URL.createObjectURL(file)}
+      alt="Uploaded Preview"
+      className="w-40 h-40 object-cover rounded-lg border border-gray-600"
+    />
+    <p className="text-white text-lg font-bold leading-tight tracking-[-0.015em] text-center">
+      {file.name}
+    </p>
+  </div>
+) : (
                     <>
                     <p className="text-white text-lg font-bold leading-tight tracking-[-0.015em] text-center">Drag & drop receipt image</p>
                     <p className="text-white/70 text-sm font-normal leading-normal text-center">or click to browse</p>
